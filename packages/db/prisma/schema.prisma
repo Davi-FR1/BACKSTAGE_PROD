@@ -1,0 +1,245 @@
+// PROD MVP — 8 models only. V2+ modules via future migrations.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum ProductionType {
+  SHORT_FILM
+  FEATURE_FILM
+  SERIES
+  DOCUMENTARY
+  MUSIC_VIDEO
+  COMMERCIAL
+  INTERNET_CONTENT
+}
+
+enum ProductionStatus {
+  DRAFT
+  PRE_PRODUCTION
+  PRODUCTION
+  WRAPPED
+  ARCHIVED
+}
+
+enum Department {
+  DIRECTION
+  ART
+  PHOTOGRAPHY
+  SOUND
+  CASTING
+  PRODUCTION
+  WARDROBE
+  MAKEUP
+  PROPS
+}
+
+enum PermissionTier {
+  PRODUCTION_ADMIN
+  DEPARTMENT_HEAD
+  DEPARTMENT_MEMBER
+  CAST_LIMITED
+}
+
+enum PermissionScope {
+  PRODUCTION_FULL
+  DEPARTMENT_READ_ALL
+  DEPARTMENT_ONLY
+  CAST_SELF
+}
+
+enum IntExt {
+  INT
+  EXT
+}
+
+enum DayNight {
+  DAY
+  NIGHT
+}
+
+enum ScheduleEventType {
+  SHOOT
+  REHEARSAL
+  MEETING
+  DELIVERY
+}
+
+// ---------------------------------------------------------------------------
+// Models
+// ---------------------------------------------------------------------------
+
+model User {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  email          String   @unique
+  name           String
+  phone          String?
+  avatarUrl      String?  @map("avatar_url")
+  passwordHash   String?  @map("password_hash")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  productionMembers ProductionMember[]
+  scriptsUploaded   Script[]           @relation("ScriptUploader")
+  callSheetsCreated CallSheet[]        @relation("CallSheetCreator")
+  productionsCreated Production[]      @relation("ProductionCreator")
+
+  @@index([organizationId])
+  @@map("users")
+}
+
+model Role {
+  id                String          @id @default(uuid()) @db.Uuid
+  slug              String          @unique
+  name              String
+  tier              PermissionTier
+  scope             PermissionScope @map("permission_scope")
+  defaultDepartment Department?     @map("default_department")
+  description       String?
+  createdAt         DateTime        @default(now()) @map("created_at")
+
+  productionMembers ProductionMember[]
+
+  @@map("roles")
+}
+
+model Production {
+  id                String           @id @default(uuid()) @db.Uuid
+  organizationId    String           @map("organization_id") @db.Uuid
+  name              String
+  type              ProductionType
+  productionCompany String?          @map("production_company")
+  synopsis          String?
+  status            ProductionStatus @default(DRAFT)
+  startDate         DateTime?        @map("start_date") @db.Date
+  expectedEndDate   DateTime?        @map("expected_end_date") @db.Date
+  createdById       String           @map("created_by_id") @db.Uuid
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  createdBy         User               @relation("ProductionCreator", fields: [createdById], references: [id])
+  members           ProductionMember[]
+  scripts           Script[]
+  scenes            Scene[]
+  schedules         Schedule[]
+  callSheets        CallSheet[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@map("productions")
+}
+
+model ProductionMember {
+  id           String     @id @default(uuid()) @db.Uuid
+  productionId String     @map("production_id") @db.Uuid
+  userId       String     @map("user_id") @db.Uuid
+  roleId       String     @map("role_id") @db.Uuid
+  department   Department
+  joinedAt     DateTime   @default(now()) @map("joined_at")
+
+  production Production @relation(fields: [productionId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role       @relation(fields: [roleId], references: [id])
+
+  @@unique([productionId, userId])
+  @@index([productionId])
+  @@index([userId])
+  @@map("production_members")
+}
+
+model Script {
+  id             String   @id @default(uuid()) @db.Uuid
+  productionId   String   @map("production_id") @db.Uuid
+  versionLabel   String   @map("version_label")
+  revisionLabel  String?  @map("revision_label")
+  fileUrl        String?  @map("file_url")
+  isActive       Boolean  @default(false) @map("is_active")
+  notes          String?
+  uploadedById   String?  @map("uploaded_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  production Production @relation(fields: [productionId], references: [id], onDelete: Cascade)
+  uploadedBy User?      @relation("ScriptUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  scenes     Scene[]
+
+  @@unique([productionId, versionLabel])
+  @@index([productionId, isActive])
+  @@map("scripts")
+}
+
+model Scene {
+  id            String   @id @default(uuid()) @db.Uuid
+  productionId  String   @map("production_id") @db.Uuid
+  scriptId      String?  @map("script_id") @db.Uuid
+  sceneNumber   String   @map("scene_number")
+  description   String?
+  locationText  String?  @map("location_text")
+  intExt        IntExt?  @map("int_ext")
+  dayNight      DayNight? @map("day_night")
+  /// Personagens, elenco e notas de locação em formato livre até V1.1
+  characters    Json     @default("[]")
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  production Production @relation(fields: [productionId], references: [id], onDelete: Cascade)
+  script     Script?    @relation(fields: [scriptId], references: [id], onDelete: SetNull)
+  schedules  Schedule[]
+
+  @@unique([productionId, sceneNumber])
+  @@index([productionId, sortOrder])
+  @@map("scenes")
+}
+
+model Schedule {
+  id           String            @id @default(uuid()) @db.Uuid
+  productionId String            @map("production_id") @db.Uuid
+  type         ScheduleEventType
+  title        String
+  startsAt     DateTime          @map("starts_at")
+  endsAt       DateTime?         @map("ends_at")
+  locationText String?           @map("location_text")
+  sceneId      String?           @map("scene_id") @db.Uuid
+  notes        String?
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  production Production @relation(fields: [productionId], references: [id], onDelete: Cascade)
+  scene      Scene?     @relation(fields: [sceneId], references: [id], onDelete: SetNull)
+
+  @@index([productionId, startsAt])
+  @@map("schedules")
+}
+
+model CallSheet {
+  id                    String   @id @default(uuid()) @db.Uuid
+  productionId          String   @map("production_id") @db.Uuid
+  date                  DateTime @db.Date
+  title                 String?
+  generalCallTime       String?  @map("general_call_time")
+  /// Itens da ordem do dia: [{ time, type, label, sceneId?, notes? }]
+  items                 Json     @default("[]")
+  generatedFromSchedule Boolean  @default(false) @map("generated_from_schedule")
+  pdfUrl                String?  @map("pdf_url")
+  createdById           String?  @map("created_by_id") @db.Uuid
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  production Production @relation(fields: [productionId], references: [id], onDelete: Cascade)
+  createdBy  User?      @relation("CallSheetCreator", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([productionId, date])
+  @@map("call_sheets")
+}

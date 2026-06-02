@@ -1,0 +1,21 @@
+{
+  "name": "prod",
+  "private": true,
+  "scripts": {
+    "db:up": "docker compose -f infrastructure/docker/docker-compose.yml up -d",
+    "db:down": "docker compose -f infrastructure/docker/docker-compose.yml down",
+    "db:generate": "pnpm --filter @prod/db generate",
+    "db:migrate": "pnpm --filter @prod/db migrate",
+    "db:migrate:deploy": "pnpm --filter @prod/db migrate:deploy",
+    "db:push": "pnpm --filter @prod/db push",
+    "db:seed": "pnpm --filter @prod/db seed",
+    "db:studio": "pnpm --filter @prod/db studio",
+    "test": "pnpm --filter @prod/permissions test",
+    "test:permissions": "pnpm --filter @prod/permissions test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "packageManager": "pnpm@9.15.0"
+}
