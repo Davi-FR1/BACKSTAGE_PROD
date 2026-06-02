@@ -8,6 +8,8 @@ import { HealthModule } from "./health/health.module";
 import { ProductionMembersModule } from "./members/production-members.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { ProductionsModule } from "./productions/productions.module";
+import { ScenesModule } from "./scenes/scenes.module";
+import { ScriptsModule } from "./scripts/scripts.module";
 import { UsersModule } from "./users/users.module";
 import { PermissionGuard } from "./common/guards/permission.guard";
 
@@ -24,6 +26,8 @@ import { PermissionGuard } from "./common/guards/permission.guard";
     UsersModule,
     ProductionsModule,
     ProductionMembersModule,
+    ScriptsModule,
+    ScenesModule,
   ],
   providers: [
     PermissionGuard,
