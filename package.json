@@ -12,7 +12,9 @@
     "db:studio": "pnpm --filter @prod/db studio",
     "test": "pnpm --filter @prod/permissions test",
     "test:permissions": "pnpm --filter @prod/permissions test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "api:dev": "pnpm --filter @prod/shared --filter @prod/permissions --filter @prod/db build && pnpm --filter @prod/api dev",
+    "api:build": "pnpm --filter @prod/shared --filter @prod/permissions --filter @prod/db build && pnpm --filter @prod/api build"
   },
   "engines": {
     "node": ">=18.18"

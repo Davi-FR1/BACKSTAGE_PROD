@@ -1,4 +1,4 @@
-import { PRODUCTION_CREATOR_ROLE_SLUGS } from "@prod/shared";
+import { PRODUCTION_CREATOR_ROLE_SLUGS, type Department } from "@prod/shared";
 import {
   isReadAction,
   isWriteAction,
