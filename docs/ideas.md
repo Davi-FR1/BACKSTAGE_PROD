@@ -68,3 +68,18 @@
 - Gestão financeira
 - Orçamento
 - Prestação de contas
+
+
+
+## Diferenciais  
+  
+- Importação automática de roteiro PDF  
+- Decupagem automática por IA  
+- Storyboard assistido por IA  
+- Geração automática de cronograma  
+- Geração automática de ordem do dia  
+- Aplicativo para tablet em set  
+- Chat interno da produção  
+- Aprovação de arte/fotografia por cena  
+- Timeline visual da produção
+
