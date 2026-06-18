@@ -12,6 +12,7 @@ import { ScenesModule } from "./scenes/scenes.module";
 import { ScriptsModule } from "./scripts/scripts.module";
 import { UsersModule } from "./users/users.module";
 import { PermissionGuard } from "./common/guards/permission.guard";
+import { SchedulesModule } from "./schedules/schedules.module";
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { PermissionGuard } from "./common/guards/permission.guard";
     ProductionMembersModule,
     ScriptsModule,
     ScenesModule,
+    SchedulesModule,
   ],
   providers: [
     PermissionGuard,
