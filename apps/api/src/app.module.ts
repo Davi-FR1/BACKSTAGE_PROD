@@ -13,6 +13,7 @@ import { ScriptsModule } from "./scripts/scripts.module";
 import { UsersModule } from "./users/users.module";
 import { PermissionGuard } from "./common/guards/permission.guard";
 import { SchedulesModule } from "./schedules/schedules.module";
+import { CallSheetsModule } from "./call-sheets/call-sheets.module";
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { SchedulesModule } from "./schedules/schedules.module";
     ScriptsModule,
     ScenesModule,
     SchedulesModule,
+    CallSheetsModule,
   ],
   providers: [
     PermissionGuard,
