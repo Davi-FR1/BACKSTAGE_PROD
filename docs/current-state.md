@@ -11,6 +11,8 @@
 - Production Members
 - Scripts
 - Scenes
+- Schedules
+- Call Sheets
 
 ## Validado manualmente
 - Health check
@@ -23,10 +25,33 @@
 - Ativar roteiro
 - Criar cena
 - Listar/buscar/editar cena
+- Criar evento no cronograma
+- Listar cronograma
+- Buscar evento do cronograma
+- Atualizar evento do cronograma
+- Criar ordem do dia
+- Listar ordens do dia
+- Buscar ordem do dia
+- Atualizar ordem do dia
+
+## Fluxo backend atual
+
+Usuário
+↓
+Produção
+↓
+Membros
+↓
+Roteiros
+↓
+Cenas
+↓
+Cronograma
+↓
+Ordem do Dia
 
 ## Próxima etapa
-- SchedulesModule
-- CallSheetsModule
+- Frontend MVP em apps/web
 
 ## Última atualização
-2026-06-02
+2026-06-18
